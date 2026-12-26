@@ -103,7 +103,8 @@ fn adjust_element_offset(text: &mut String, name: &QualName) {
 
     if elem_require_linebreak(name) {
         trim_trailing_space(text);
-        text.push_str("\n\n");
+        // `li`, `tr` and `br` may have already ended the line.
+        text.push_str(if text.ends_with('\n') { "\n" } else { "\n\n" });
     } else if matches!(
         name.local,
         local_name!("br") | local_name!("hr") | local_name!("li") | local_name!("tr")

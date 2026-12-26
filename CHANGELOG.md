@@ -2,6 +2,11 @@
 
 All notable changes to the `dom_query` crate will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- `formatted_text` no longer emits two blank lines after a block that already ended its last line (`ul`, `ol`, `table`, or a trailing `br`); the separator is one blank line, as for other blocks.
+
 ## [0.30.1] - 2026-12-20
 
 ### Fixed
