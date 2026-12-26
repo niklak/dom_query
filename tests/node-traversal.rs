@@ -766,3 +766,18 @@ fn test_text_node_immediate_text() {
     assert_eq!(&text_node.text(), expected);
     assert_eq!(&text_node.immediate_text(), expected);
 }
+
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test)]
+fn test_formatted_text_single_blank_line_after_block() {
+    let cases = [
+        ("<ul><li>a<li>b</ul>c", "a\nb\n\nc"),
+        ("<ol><li>a<li>b</ol><p>c</p>", "a\nb\n\nc"),
+        ("<table><tr><td>a</table>c", "a\n\nc"),
+        ("<p>a<br></p>b", "a\n\nb"),
+    ];
+    for (html, expected) in cases {
+        let doc = Document::fragment(html);
+        assert_eq!(doc.formatted_text().as_ref(), expected, "{html}");
+    }
+}
