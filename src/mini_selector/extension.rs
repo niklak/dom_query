@@ -269,7 +269,6 @@ mod tests {
     #[cfg(target_arch = "wasm32")]
     use wasm_bindgen_test::*;
 
-
     #[test]
     fn test_names() {
         let sel = r"body td a";
@@ -424,5 +423,29 @@ mod tests {
 
         assert!(!another_link_node.mini_is(r"#main-link"));
         assert!(!text_node.mini_is(r"#main-link"));
+    }
+
+    #[cfg_attr(not(target_arch = "wasm32"), test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test)]
+    fn test_underscore_in_names() {
+        // The first element has the part of each name before the `_`.
+        let contents = r#"<main><my id="main" class="nav" data="1"></my><my_tag id="main_nav" class="nav__item _active" data_id="1"><b></b></my_tag></main>"#;
+        let doc = Document::from(contents);
+        let root = doc.root();
+        let cut = doc.select_single("#main").nodes()[0];
+        let full = doc.select_single("#main_nav").nodes()[0];
+        for sel in [
+            "my_tag",
+            "#main_nav",
+            ".nav__item",
+            ".nav__item._active",
+            "[data_id]",
+        ] {
+            assert!(full.mini_is(sel), "{sel}");
+            assert!(!cut.mini_is(sel), "{sel}");
+            let got_ids: Vec<NodeId> = root.find_descendants(sel).iter().map(|n| n.id).collect();
+            assert_eq!(got_ids, [full.id], "{sel}");
+        }
+        assert_eq!(root.find_descendants("main > .nav__item b").len(), 1);
     }
 }

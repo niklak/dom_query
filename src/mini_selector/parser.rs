@@ -12,7 +12,7 @@ use super::selector::{AttrOperator, AttrValue, Attribute, Combinator, MiniSelect
 
 fn parse_name(input: &str) -> IResult<&str, &str> {
     map(
-        take_while1(|c: char| c.is_ascii_alphanumeric() || c == '-'),
+        take_while1(|c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_'),
         |s| s,
     )
     .parse(input)
@@ -22,7 +22,7 @@ fn parse_id(input: &str) -> IResult<&str, &str> {
     preceded(
         char('#'),
         map(
-            take_while1(|c: char| c.is_ascii_alphanumeric() || c == '-'),
+            take_while1(|c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_'),
             |s| s,
         ),
     )
@@ -33,7 +33,7 @@ fn parse_classes(input: &str) -> IResult<&str, Vec<&str>> {
     many1(preceded(
         char('.'),
         map(
-            take_while1(|c: char| c.is_ascii_alphanumeric() || c == '-'),
+            take_while1(|c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_'),
             |s| s,
         ),
     ))
@@ -41,7 +41,7 @@ fn parse_classes(input: &str) -> IResult<&str, Vec<&str>> {
 }
 
 fn parse_attr_key(input: &str) -> IResult<&str, &str> {
-    take_while1(|c: char| c.is_ascii_alphanumeric() || c == '-').parse(input)
+    take_while1(|c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_').parse(input)
 }
 
 fn parse_attr_operator(input: &str) -> IResult<&str, AttrOperator> {
@@ -141,7 +141,7 @@ pub fn parse_mini_selector(input: &str) -> IResult<&str, MiniSelector<'_>> {
 /// # Errors
 ///
 /// Returns an [`nom::Err`] if the function was failed to create a selector list from the string or if it starts with a `+` or `~`
-    /// combinator, whose matches lie outside this node.
+/// combinator, whose matches lie outside this node.
 pub fn parse_selector_list(input: &str) -> IResult<&str, Vec<MiniSelector<'_>>> {
     let mut parser = many0(delimited(multispace0, parse_mini_selector, multispace0));
     let (input, selectors) = parser.parse(input)?;

@@ -2,6 +2,11 @@
 
 All notable changes to the `dom_query` crate will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- `mini_selector`: tag names, ids, classes and attribute names can contain `_`. A name was cut at the `_` and the rest of the selector ignored, so `.nav__item` matched `class="nav"`.
+
 ## [0.30.1] - 2026-12-20
 
 ### Fixed
